@@ -97,6 +97,34 @@ Supabase 在大陆可访问但偏慢。正式内容若要大陆极速，可把�
 
 ## 安全说明
 
-- 表开启 RLS，仅公开读；写操作通过 Dashboard / SQL 完成
-- 匿名上传策略在初始化时已临时使用并**撤销**，当前访客不可上传
-- `publishable key` 属公开信息，进入前端包属预期行为
+- 表开启 RLS，仅公开读；写操作需管理员登录（`/admin`）
+- 管理员写权限基于 `app_metadata.role = 'admin'`（勿用 user_metadata 做鉴权）
+- `publishable key` 属公开信息，进入前端包属预期行为；`service_role` / secret key 严禁进前端
+
+## 交接给新的 AI 编程助手（凭据与权限）
+
+换一个 agent 也能继续操作 Supabase，关键看它能拿到什么凭据：
+
+| 操作 | 需要的凭据 |
+| --- | --- |
+| 读数据 / 调 API | publishable key（公开，见下） |
+| 应用层写（上传/编辑/删图） | publishable key + 管理员邮箱密码（登录拿 JWT） |
+| 建表 / 改 schema / 建用户 / 直接 SQL | DB 密码，或 Supabase MCP（OAuth 授权） |
+
+**公开信息（可安全提交到任何地方）**
+
+- Project Ref：`qnjsycgdzijuubmrxzyk`
+- URL：`https://qnjsycgdzijuubmrxzyk.supabase.co`
+- publishable key：`sb_publishable_YT7VcQKoDQUvhLSJPN2Jtg_62NFEIFE`
+
+**私密信息（务必存密码管理器，绝不进仓库）**
+
+- 数据库密码（DB password）
+- 管理员登录邮箱 + 密码
+- `service_role` / secret key
+
+**给新 agent 连 Supabase 的推荐方式**
+
+1. clone 本仓库，schema 见 `supabase/migrations/*.sql`
+2. 只读/应用层操作：直接用 `.env.example` 里的公开值
+3. 需要改数据库结构：用 [Supabase MCP](https://supabase.com/docs/guides/getting-started/mcp)（OAuth 授权，无需暴露 DB 密码），或手动提供 DB 密码
