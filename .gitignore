@@ -28,3 +28,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 本地源图（已上传 Supabase Storage）
+/image
+
+# supabase cli 临时文件
+/supabase/.temp
